@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canva split screen maker</title>
+<meta name="claude:search" content="A browser video maker for creators: put a screen recording on top and yourself talking on the bottom, cropped to your face, and export a 9:16 MP4 ready to upload to Canva. Film yourself with a teleprompter of your lines or upload a clip, add seam text and captions. Works like a split-screen reel or TikTok template editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14111a;--panel:#1f1b27;--line:#332d3f;--ink:#f5f3f9;--mut:#aba4bb;--teal:#00c4cc;--vio:#8b3dff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;padding:18px max(4vw,16px);border-bottom:1px solid var(--line)}
+header b{font-size:18px;display:flex;gap:10px;align-items:center}
+header b i{width:12px;height:12px;border-radius:50%;background:var(--teal);display:inline-block}
+header span{color:var(--mut);font-size:14px}
+.intro{padding:22px max(4vw,16px) 0;max-width:1240px;margin:auto}
+.intro h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.intro p{color:var(--mut);margin:0;max-width:62ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,400px);gap:28px;padding:24px max(4vw,16px) 48px;max-width:1240px;margin:auto;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+section h2{font-size:19px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+section h2 em{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--vio);display:inline-grid;place-items:center;font-size:14px;flex:none}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--line);border-radius:14px;padding:14px;background:#17141e;display:block}
+.card:hover{border-color:#4a4258}.card[aria-pressed=true]{border-color:var(--teal);background:#132126}
+.card:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,label.drop:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.card b{display:block;margin-bottom:4px}.card small{color:var(--mut);font-size:14px;line-height:1.4;display:block}
+.card .art{height:86px;border-radius:9px;margin-bottom:10px;display:grid;overflow:hidden}
+.art.split{grid-template-rows:1fr 1fr}.art.split span:first-child{background:linear-gradient(135deg,#00c4cc,#3b78ff)}.art.split span:last-child{background:#3a3147}
+.art.dm{background:#3a3147;place-items:center}.art.dm span{width:62%;height:56%;border-radius:8px;background:#fff;box-shadow:0 6px 14px #0008}
+label.drop{display:flex;gap:14px;align-items:center;border:2px dashed #4a4258;border-radius:14px;padding:14px;cursor:pointer;background:#17141e;margin-bottom:12px}
+label.drop:hover,label.drop.over{border-color:var(--teal)}
+label.drop input{position:absolute;opacity:0;width:1px;height:1px}
+label.drop .plus{width:44px;height:44px;border-radius:12px;background:#2a2434;display:grid;place-items:center;font-size:24px;flex:none;color:var(--teal)}
+label.drop b{display:block}label.drop small{color:var(--mut);font-size:14px}
+label.drop.has{border-style:solid;border-color:var(--teal)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.seg{display:inline-flex;background:#17141e;border:1px solid var(--line);border-radius:12px;padding:3px;flex-wrap:wrap}
+.seg button{all:unset;cursor:pointer;padding:9px 14px;border-radius:9px;font-size:14px;color:var(--mut);min-height:26px}
+.seg button[aria-pressed=true]{background:#2f2840;color:var(--ink);font-weight:600}
+.lbl{font-size:14px;color:var(--mut);width:100%;margin-top:6px}
+button.big,button.btn{font:inherit;border:0;border-radius:12px;cursor:pointer;min-height:44px;padding:10px 18px;font-weight:700}
+button.big{width:100%;background:var(--vio);color:#fff;font-size:17px;min-height:52px}
+button.big:disabled{background:#3a3147;color:#8d859c;cursor:not-allowed}
+button.btn{background:#2f2840;color:var(--ink)}button.btn.pri{background:var(--teal);color:#062a2c}button.btn.rec{background:var(--pink);color:#2a0512}
+textarea,input[type=text],input[type=number]{width:100%;font:16px/1.45 inherit;font-family:inherit;color:var(--ink);background:#17141e;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:230px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--teal);min-height:28px}
+details summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details summary::after{content:"Show";color:var(--teal);font-weight:600;font-size:14px}details[open] summary::after{content:"Hide"}
+details summary small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 18px}
+.note{font-size:13px;color:var(--mut)}
+aside{position:sticky;top:16px}
+.stage{background:#0c0a10;border:1px solid var(--line);border-radius:18px;padding:12px}
+#cv{width:100%;aspect-ratio:9/16;display:block;border-radius:10px;background:#000;cursor:grab;touch-action:none}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:10px}
+.ctl button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:16px;cursor:pointer}
+.ctl span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+#status{color:var(--mut);font-size:14px;text-align:center;margin:8px 0 0;min-height:21px}
+.bar{height:8px;border-radius:9px;background:#2a2434;overflow:hidden;margin-top:10px;display:none}.bar i{display:block;height:100%;width:0;background:var(--teal)}
+#done{display:none;margin-top:14px;background:var(--panel);border:1px solid var(--teal);border-radius:16px;padding:16px}
+#done h3{margin:0 0 6px;font-size:17px}#done ol{margin:8px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
+#done .row{margin:12px 0 0}
+#recUI{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;padding:16px}
+#recUI .box{width:min(420px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+#recStage{position:relative;aspect-ratio:9/16;max-height:calc(100vh - 120px);margin:auto;width:100%;border-radius:14px;overflow:hidden;background:#111;display:grid;grid-template-rows:1fr 1fr}
+#recStage video{width:100%;height:100%;object-fit:cover;display:block;background:#222}
+#recCam{transform:scaleX(-1)}
+#prompt{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:20px;line-height:1.25;background:#000b;padding:10px 12px;border-radius:10px}
+#prompt small{display:block;font-weight:400;color:#ccc;font-size:14px;margin-top:4px}
+#count{position:absolute;inset:0;display:none;place-items:center;font-size:96px;font-weight:800;background:#0006}
+#recUI .row{justify-content:center;margin:0}
+.msg{color:var(--pink);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><b><i></i>Split screen for Canva</b><span>Nothing is uploaded. Your videos stay in this browser.</span></header>
+<div class="intro">
+<h1>Your screen on top, you on the bottom.</h1>
+<p>Pick a format, add the clip that goes on top, film yourself or upload a take, and export a 1080×1920 MP4 you can drop straight into a Canva Reel or TikTok design.</p>
+</div>
+<main>
+<div>
+<section>
+<h2><em>1</em>What are you making?</h2>
+<p class="sub">Pick one. You can switch any time.</p>
+<div class="cards" id="modes">
+<button class="card" data-mode="split" aria-pressed="true"><div class="art split"><span></span><span></span></div><b>Split screen</b><small>A clip plays on top while you explain it on camera below, cropped to your face.</small></button>
+<button class="card" data-mode="dm" aria-pressed="false"><div class="art dm"><span></span></div><b>DM recording</b><small>Opens on you full screen with a DM or screenshot over you, goes split screen, then ends on you full screen.</small></button>
+</div>
+</section>
+
+<section>
+<h2><em>2</em>Add the top video</h2>
+<p class="sub">A Canva screen recording works best: record yourself building the design, then add it here.</p>
+<label class="drop" id="topDrop"><span class="plus">＋</span><span><b id="topName">Your screen recording</b><small>Any size or length. Drop it here or click.</small></span><input type="file" id="topFile" accept="video/*"></label>
+<div class="row"><span class="lbl">How it sits on top</span><div class="seg" id="fitSeg"><button data-v="fill" aria-pressed="true">Fill and crop</button><button data-v="fit" aria-pressed="false">Fit whole screen</button></div></div>
+<div id="dmBox" hidden>
+<label class="drop" id="dmDrop"><span class="plus">＋</span><span><b id="dmName">The DM or screenshot</b><small>An image or a short screen recording. It sits over you at the start.</small></span><input type="file" id="dmFile" accept="image/*,video/*"></label>
+</div>
+<details>
+<summary><span>The lines to say<small id="lineCount">Timed to the top video</small></span></summary>
+<p class="note">One line each, starting with the time in the top video when it should come up. They show on screen while you film, and you can burn them in as captions. These are sample lines: make them yours.</p>
+<textarea id="lines" spellcheck="true"></textarea>
+<div class="row"><button class="btn" id="copyLines">Copy lines</button><span class="note" id="copyMsg"></span></div>
+</details>
+</section>
+
+<section>
+<h2><em>3</em>Film it or upload it</h2>
+<p class="sub">The bottom half: you, talking.</p>
+<div class="cards">
+<button class="card" id="filmBtn" aria-pressed="false"><div class="art split"><span></span><span style="background:var(--pink)"></span></div><b>Film it here</b><small>Uses your camera and mic. The top plays while you talk, with your lines on screen.</small></button>
+<label class="drop" id="botDrop" style="margin:0"><span class="plus">＋</span><span><b id="botName">Upload a video</b><small>The one where you're talking. Or drop it here.</small></span><input type="file" id="botFile" accept="video/*"></label>
+</div>
+<p class="msg" id="camMsg" hidden></p>
+</section>
+
+<section>
+<details id="more">
+<summary><span>More options<small>Timing, crop, text on the seam and captions. Already set up for you.</small></span></summary>
+<div class="row"><span class="lbl">Top video timing</span><div class="seg" id="timeSeg"><button data-v="stretch" aria-pressed="true">Stretch to my length</button><button data-v="loop" aria-pressed="false">Loop</button><button data-v="hold" aria-pressed="false">Play once, then hold</button></div></div>
+<div class="grid2">
+<label><span class="lbl">Top starts at <b id="startV">0:00</b></span><input type="range" id="topStart" min="0" max="60" step="0.5" value="0"></label>
+<label><span class="lbl">Top takes <b id="ratioV">50%</b> of the height</span><input type="range" id="ratio" min="35" max="65" step="1" value="50"></label>
+<label><span class="lbl">Face zoom <b id="zoomV">1.3×</b></span><input type="range" id="zoom" min="1" max="2.5" step="0.05" value="1.3"></label>
+<label><span class="lbl">Face up and down</span><input type="range" id="fy" min="0" max="1" step="0.01" value="0.38"></label>
+</div>
+<p class="note">Or drag your face in the preview to move it.</p>
+<div class="row"><span class="lbl">Text on the seam</span><div class="seg" id="seamSeg"><button data-v="first3" aria-pressed="true">First 3 seconds</button><button data-v="whole" aria-pressed="false">Whole video</button><button data-v="off" aria-pressed="false">Off</button></div></div>
+<input type="text" id="seamText" value="I made this whole video in Canva" aria-label="Text on the seam">
+<div class="row"><span class="lbl">Captions from your lines</span><div class="seg" id="capSeg"><button data-v="on" aria-pressed="false">On</button><button data-v="off" aria-pressed="true">Off</button></div></div>
+<div class="grid2" id="dmOpts" hidden>
+<label><span class="lbl">Full screen at the start (s)</span><input type="number" id="introLen" min="1" max="15" step="0.5" value="4"></label>
+<label><span class="lbl">Full screen at the end (s)</span><input type="number" id="outroLen" min="0" max="15" step="0.5" value="3"></label>
+</div>
+</details>
+</section>
+</div>
+
+<aside>
+<div class="stage">
+<canvas id="cv" width="1080" height="1920" aria-label="Preview of the finished video"></canvas>
+<div class="ctl"><button id="play" aria-label="Play">▶</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Scrub"><span id="time">0:00 / 0:00</span></div>
+</div>
+<div class="bar" id="bar"><i></i></div>
+<p id="status">Add a top video, then film or upload yourself.</p>
+<button class="big" id="make" disabled>Make my video</button>
+<div id="done">
+<h3>Your video is ready</h3>
+<div class="note" id="doneInfo"></div>
+<div class="row"><button class="btn pri" id="dl">Download</button><button class="btn" id="again">Make it again</button></div>
+<ol><li>In Canva, open a new Instagram Reel or TikTok video design (1080×1920).</li><li>Uploads → Upload files → pick this video.</li><li>Drag it onto the page to fill it, then add music, stickers or your brand kit.</li></ol>
+</div>
+</aside>
+</main>
+
+<div id="recUI" role="dialog" aria-label="Film yourself">
+<div class="box">
+<div id="recStage"><video id="recTop" muted playsinline></video><video id="recCam" muted playsinline autoplay></video><div id="prompt">Get your face in the bottom half<small>Press Start when you're ready</small></div><div id="count">3</div></div>
+<div class="row"><button class="btn rec" id="recGo">Start</button><button class="btn" id="recStop" hidden>Stop</button><button class="btn" id="recCancel">Cancel</button></div>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),W=1080,H=1920;
+const SAMPLE=`0:00 Okay, I made this entire video without opening an editing app.
+0:04 Everything you see up here? That's Canva.
+0:07 Start with a blank Reel design, it's already the right size.
+0:11 Drop in your clips and photos from the uploads tab.
+0:15 Or pick a template if you don't want to start from scratch.
+0:19 Add your text, animate it, and line it all up on the timeline.
+0:24 Swap the fonts and colours to match your brand.
+0:28 Then hit share, download, and post.
+0:31 Honestly, it took me about ten minutes.
+0:34 Comment CANVA and I'll send you the template I used.`;
+const S={mode:'split',fit:'fill',timing:'stretch',seam:'first3',cap:'off',top:null,bot:null,dm:null,fx:.5,fy:.38,zoom:1.3,ratio:.5,start:0,intro:4,outro:3,lines:[],playing:false,exporting:false,result:null};
+const fmt=s=>{s=Math.max(0,s||0);const m=Math.floor(s/60),x=Math.floor(s%60);return m+':'+String(x).padStart(2,'0')};
+
+/* ---------- media loading ---------- */
+function vid(url){const v=document.createElement('video');v.src=url;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';return v}
+function loadVideo(file){return new Promise((ok,no)=>{const v=vid(URL.createObjectURL(file));v.onloadedmetadata=()=>{
+  if(v.duration===Infinity){v.currentTime=1e9;v.ontimeupdate=()=>{v.ontimeupdate=null;v.currentTime=0;ok(v)}}else ok(v)};v.onerror=()=>no(new Error('Could not read that video'))})}
+function loadImg(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
+const dur=v=>v&&isFinite(v.duration)?v.duration:0;
+
+async function setTop(file){try{if(S.top)S.top.pause();S.top=await loadVideo(file);S.top.muted=true;$('topName').textContent=file.name;$('topDrop').classList.add('has');
+  $('topStart').max=Math.max(0,Math.floor(dur(S.top)-1));seek(0);ready()}catch(e){status(e.message)}}
+async function setBot(file){try{const v=file instanceof Blob&&!file.name?await loadVideo(new File([file],'take')):await loadVideo(file);
+  if(S.bot)S.bot.pause();S.bot=v;v.onended=()=>{if(!S.exporting)pause()};
+  $('botName').textContent=file.name||'Your take, filmed here';$('botDrop').classList.add('has');seek(0);ready()}catch(e){status(e.message)}}
+async function setDm(file){try{S.dm=file.type.startsWith('image')?await loadImg(file):await loadVideo(file);if(S.dm.muted!==undefined)S.dm.muted=true;$('dmName').textContent=file.name;$('dmDrop').classList.add('has');draw()}catch(e){status('Could not read that file')}}
+
+function drop(label,input,fn){input.onchange=()=>input.files[0]&&fn(input.files[0]);
+  label.ondragover=e=>{e.preventDefault();label.classList.add('over')};label.ondragleave=()=>label.classList.remove('over');
+  label.ondrop=e=>{e.preventDefault();label.classList.remove('over');const f=e.dataTransfer.files[0];f&&fn(f)}}
+drop($('topDrop'),$('topFile'),setTop);drop($('botDrop'),$('botFile'),setBot);drop($('dmDrop'),$('dmFile'),setDm);
+
+/* ---------- lines ---------- */
+function parseLines(){S.lines=$('lines').value.split('\n').map(l=>l.match(/^\s*(\d+):(\d{1,2}(?:\.\d+)?)\s+(.+)$/)).filter(Boolean).map(m=>({t:+m[1]*60+ +m[2],text:m[3].trim()})).sort((a,b)=>a.t-b.t);
+  $('lineCount').textContent=S.lines.length+' lines, timed to the top video';draw()}
+const lineAt=tt=>{let c=null;for(const l of S.lines)if(l.t<=tt+.05)c=l;return c};
+$('lines').value=SAMPLE;$('lines').oninput=parseLines;
+$('copyLines').onclick=async()=>{try{await navigator.clipboard.writeText(S.lines.map(l=>l.text).join('\n'));$('copyMsg').textContent='Copied'}catch{$('copyMsg').textContent='Select the text and copy it'}};
+
+/* ---------- controls ---------- */
+function seg(id,key,after){const el=$(id);el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;for(const x of el.children)x.setAttribute('aria-pressed',x===b);after&&after();syncTop(true);draw()}}
+seg('fitSeg','fit');seg('timeSeg','timing');seg('seamSeg','seam');seg('capSeg','cap');
+$('modes').onclick=e=>{const b=e.target.closest('.card');if(!b)return;S.mode=b.dataset.mode;for(const x of $('modes').children)x.setAttribute('aria-pressed',x===b);
+  $('dmBox').hidden=$('dmOpts').hidden=S.mode!=='dm';if(S.mode==='dm')$('more').open=true;syncTop(true);draw()};
+const rng=(id,fn)=>{$(id).addEventListener('input',()=>{fn(+$(id).value);syncTop(true);draw()});fn(+$(id).value)};
+rng('topStart',v=>{S.start=v;$('startV').textContent=fmt(v)});
+rng('ratio',v=>{S.ratio=v/100;$('ratioV').textContent=v+'%'});
+rng('zoom',v=>{S.zoom=v;$('zoomV').textContent=v.toFixed(2).replace(/0$/,'')+'×'});
+rng('fy',v=>S.fy=v);
+rng('introLen',v=>S.intro=Math.max(0,v||0));rng('outroLen',v=>S.outro=Math.max(0,v||0));
+$('seamText').oninput=draw;
+
+/* drag face on preview */
+let drag=null;
+cv.onpointerdown=e=>{if(!S.bot)return;drag={x:e.clientX,y:e.clientY,fx:S.fx,fy:S.fy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{if(!drag)return;const r=cv.getBoundingClientRect(),k=1/S.zoom;
+  S.fx=Math.min(1,Math.max(0,drag.fx-(e.clientX-drag.x)/r.width*k*1.4));S.fy=Math.min(1,Math.max(0,drag.fy-(e.clientY-drag.y)/r.height*k*2.2));$('fy').value=S.fy;draw()};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor='grab'};
+
+/* ---------- timing ---------- */
+const total=()=>S.bot?dur(S.bot):S.top?Math.max(0,dur(S.top)-S.start):0;
+const now=()=>S.bot?S.bot.currentTime:S.top?S.top.currentTime-S.start:0;
+function phase(t){if(S.mode!=='dm')return 'split';const T=total();if(t<S.intro)return 'intro';if(S.outro>0&&t>=T-S.outro&&T-S.outro>S.intro)return 'outro';return 'split'}
+const splitStart=()=>S.mode==='dm'?S.intro:0;
+const splitLen=()=>{const T=total();return S.mode==='dm'?Math.max(.1,T-S.intro-(T-S.outro>S.intro?S.outro:0)):T};
+function topRate(){const td=dur(S.top)-S.start;return S.timing==='stretch'&&S.bot?Math.min(4,Math.max(.25,td/splitLen())):1}
+function topTime(t){if(!S.top)return 0;const td=Math.max(.1,dur(S.top)-S.start),u=Math.max(0,t-splitStart());
+  if(!S.bot)return S.top.currentTime;
+  if(S.timing==='stretch')return S.start+Math.min(td-.05,u*topRate());
+  if(S.timing==='loop')return S.start+(u%td);
+  return S.start+Math.min(td-.05,u)}
+function syncTop(force){const T=S.top;if(!T||!S.bot)return;const t=now(),want=topTime(t),ph=phase(t);
+  T.playbackRate=topRate();
+  const run=S.playing&&ph==='split'&&!(S.timing==='hold'&&want>=dur(T)-.1);
+  if(force||Math.abs(T.currentTime-want)>.3)T.currentTime=want;
+  if(run&&T.paused)T.play().catch(()=>{});if(!run&&!T.paused)T.pause();
+  if(S.dm&&S.dm.play){if(S.playing&&ph==='intro'){if(S.dm.paused)S.dm.play().catch(()=>{})}else if(!S.dm.paused)S.dm.pause();if(force)S.dm.currentTime=Math.min(t,dur(S.dm)||0)}}
+
+/* ---------- drawing ---------- */
+function cover(src,sw,sh,x,y,w,h,zoom,fx,fy){const s=Math.max(w/sw,h/sh)*zoom,dw=sw*s,dh=sh*s;
+  const dx=x+(w-dw)*fx,dy=y+(h-dh)*fy;cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.drawImage(src,dx,dy,dw,dh);cx.restore()}
+function contain(src,sw,sh,x,y,w,h){cx.fillStyle='#0d0b12';cx.fillRect(x,y,w,h);cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();
+  cx.filter='blur(40px) brightness(.5)';cover(src,sw,sh,x,y,w,h,1.2,.5,.5);cx.filter='none';
+  const s=Math.min(w/sw,h/sh),dw=sw*s,dh=sh*s;cx.drawImage(src,x+(w-dw)/2,y+(h-dh)/2,dw,dh);cx.restore()}
+const dims=m=>m.videoWidth?[m.videoWidth,m.videoHeight]:[m.naturalWidth||m.width,m.naturalHeight||m.height];
+function holder(x,y,w,h,title,sub,c){const g=cx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);cx.fillStyle=g;cx.fillRect(x,y,w,h);
+  cx.fillStyle='#fff';cx.textAlign='center';cx.font='800 64px "Plus Jakarta Sans",sans-serif';cx.fillText(title,x+w/2,y+h/2);cx.font='400 38px "Plus Jakarta Sans",sans-serif';cx.globalAlpha=.75;cx.fillText(sub,x+w/2,y+h/2+60);cx.globalAlpha=1}
+function wrap(text,maxW){const out=[];let cur='';for(const w of text.split(/\s+/)){const t=cur?cur+' '+w:w;if(cx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}cur&&out.push(cur);return out}
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function pill(text,cyy){cx.font='800 56px "Plus Jakarta Sans",sans-serif';const ls=wrap(text,W-200),lh=68,pad=28,bw=Math.max(...ls.map(l=>cx.measureText(l).width))+pad*2,bh=ls.length*lh+pad*1.4;
+  rr((W-bw)/2,cyy-bh/2,bw,bh,22);cx.fillStyle='#fff';cx.fill();cx.fillStyle='#111';cx.textAlign='center';cx.textBaseline='middle';
+  ls.forEach((l,i)=>cx.fillText(l,W/2,cyy-bh/2+pad*.7+lh/2+i*lh));cx.textBaseline='alphabetic'}
+function caption(text,bottom){cx.font='800 60px "Plus Jakarta Sans",sans-serif';const ls=wrap(text,W-160).slice(-3),lh=74;cx.textAlign='center';cx.lineJoin='round';cx.lineWidth=12;cx.strokeStyle='#000';cx.fillStyle='#fff';
+  ls.forEach((l,i)=>{const y=bottom-(ls.length-1-i)*lh;cx.strokeText(l,W/2,y);cx.fillText(l,W/2,y)})}
+function you(x,y,w,h){if(S.bot&&S.bot.readyState>=2)cover(S.bot,S.bot.videoWidth,S.bot.videoHeight,x,y,w,h,S.zoom,S.fx,S.fy);else holder(x,y,w,h,'You','Film it or upload it',['#3a3147','#241e2e'])}
+function draw(){const t=now(),ph=phase(t),sh=Math.round(H*S.ratio);
+  cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  if(ph==='split'){
+    if(S.top&&S.top.readyState>=2){const[a,b]=dims(S.top);S.fit==='fit'?contain(S.top,a,b,0,0,W,sh):cover(S.top,a,b,0,0,W,sh,1,.5,.5)}
+    else holder(0,0,W,sh,'The top','Your Canva screen recording',['#00c4cc','#5a32fa']);
+    you(0,sh,W,H-sh);
+    const u=t-splitStart(),st=$('seamText').value.trim();
+    if(st&&(S.seam==='whole'||(S.seam==='first3'&&u<3)))pill(st,sh);
+    if(S.cap==='on'){const l=lineAt(topTime(t));l&&caption(l.text,H-150)}
+  }else{
+    you(0,0,W,H);
+    if(ph==='intro'){if(S.dm){const[a,b]=dims(S.dm);if(a){const mw=W*.78,s=Math.min(mw/a,H*.55/b),dw=a*s,dh=b*s,x=(W-dw)/2,y=H*.2;
+        cx.save();cx.shadowColor='#0009';cx.shadowBlur=60;cx.shadowOffsetY=20;rr(x,y,dw,dh,28);cx.fillStyle='#fff';cx.fill();cx.restore();
+        cx.save();rr(x,y,dw,dh,28);cx.clip();cx.drawImage(S.dm,x,y,dw,dh);cx.restore()}}
+      else{cx.save();cx.globalAlpha=.9;rr(W*.12,H*.22,W*.76,H*.3,28);cx.fillStyle='#fff';cx.fill();cx.restore();cx.fillStyle='#555';cx.textAlign='center';cx.font='600 44px "Plus Jakarta Sans",sans-serif';cx.fillText('Your DM goes here',W/2,H*.37)}}
+    if(S.cap==='on'){const l=lineAt(topTime(t));l&&ph==='outro'&&caption(l.text,H-150)}
+  }
+  const T=total();$('time').textContent=fmt(t)+' / '+fmt(T);if(!S.exporting&&T&&!scrubbing)$('scrub').value=t/T*1000}
+
+/* ---------- playback ---------- */
+let scrubbing=false,raf=0;
+function loop(){if(S.bot&&!S.exporting){syncTop()}draw();if(S.playing)raf=requestAnimationFrame(loop)}
+function master(){return S.bot||S.top}
+function play(){const m=master();if(!m||S.exporting)return;if(S.bot&&S.bot.ended||m.currentTime>=dur(m)-.05)seek(0);S.playing=true;m.play().catch(()=>{});syncTop(true);$('play').textContent='❚❚';$('play').ariaLabel='Pause';cancelAnimationFrame(raf);loop()}
+function pause(){S.playing=false;for(const v of [S.bot,S.top,S.dm])v&&v.pause&&v.pause();$('play').textContent='▶';$('play').ariaLabel='Play';draw()}
+function seek(t){const m=master();if(!m)return draw();if(S.bot)S.bot.currentTime=t;else S.top.currentTime=S.start+t;syncTop(true);setTimeout(draw,60);m.onseeked=draw;if(S.top)S.top.onseeked=draw}
+$('play').onclick=()=>S.playing?pause():play();
+$('scrub').oninput=()=>{scrubbing=true;seek($('scrub').value/1000*total())};$('scrub').onchange=()=>scrubbing=false;
+
+function status(s){$('status').textContent=s}
+function ready(){const ok=!!(S.top&&S.bot);$('make').disabled=!ok||S.exporting;
+  status(ok?'Looks good? Make your video.':!S.top?'Add the top video.':'Now film yourself or upload a take.');draw()}
+
+/* ---------- filming ---------- */
+const pick=l=>l.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+let cam=null,camRec=null,camChunks=[],promptTimer=0;
+$('filmBtn').onclick=async()=>{$('camMsg').hidden=true;
+  if(!navigator.mediaDevices?.getUserMedia){return camErr()}
+  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1080},height:{ideal:1920}},audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return camErr(e)}
+  pause();$('recCam').srcObject=cam;$('recTop').src=S.top?S.top.src:'';$('recTop').currentTime=S.start;
+  $('prompt').innerHTML='Get your face in the bottom half<small>Press Start when you’re ready</small>';$('recUI').style.display='grid';$('recGo').hidden=false;$('recStop').hidden=true;$('recGo').focus()};
+function camErr(e){const m=$('camMsg');m.hidden=false;m.textContent=e&&e.name==='NotAllowedError'?'Camera access was blocked. Allow it in your browser, or film on your phone and upload the video.':'Filming isn’t available here. Open this page in Chrome or Safari on your computer, or film on your phone and upload the video.'}
+function closeRec(){clearInterval(promptTimer);$('recTop').pause();cam&&cam.getTracks().forEach(t=>t.stop());cam=null;$('recUI').style.display='none';$('count').style.display='none'}
+$('recCancel').onclick=()=>{if(camRec&&camRec.state!=='inactive'){camRec.onstop=null;camRec.stop()}closeRec()};
+$('recGo').onclick=async()=>{$('recGo').hidden=true;const c=$('count');c.style.display='grid';
+  for(const n of [3,2,1]){c.textContent=n;await new Promise(r=>setTimeout(r,800))}c.style.display='none';
+  camChunks=[];const mt=pick(['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']);
+  camRec=new MediaRecorder(cam,mt?{mimeType:mt}:{});camRec.ondataavailable=e=>e.data.size&&camChunks.push(e.data);
+  camRec.onstop=()=>{const b=new Blob(camChunks,{type:camRec.mimeType||mt||'video/webm'});closeRec();setBot(b);S.timing='hold';
+    for(const x of $('timeSeg').children)x.setAttribute('aria-pressed',x.dataset.v==='hold');status('Got it. Press play to watch it back.')};
+  camRec.start(250);const tv=$('recTop');tv.currentTime=S.start;tv.play().catch(()=>{});tv.onended=()=>setTimeout(()=>camRec.state==='recording'&&camRec.stop(),700);
+  $('recStop').hidden=false;
+  promptTimer=setInterval(()=>{const l=lineAt(tv.currentTime),i=S.lines.indexOf(l),n=S.lines[i+1];$('prompt').innerHTML='';
+    const a=document.createElement('span');a.textContent=l?l.text:'…';const s=document.createElement('small');s.textContent=n?'Next: '+n.text:'';$('prompt').append(a,s)},150)};
+$('recStop').onclick=()=>camRec&&camRec.state==='recording'&&camRec.stop();
+
+/* ---------- export ---------- */
+let actx=null,srcNode=null,dest=null;
+$('make').onclick=async()=>{if(!S.top||!S.bot||S.exporting)return;pause();
+  const mt=pick(['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']);
+  if(!window.MediaRecorder||!cv.captureStream){status('This browser can’t export video. Try Chrome or Safari.');return}
+  try{actx=actx||new AudioContext();await actx.resume();if(!srcNode){srcNode=actx.createMediaElementSource(S.bot);dest=actx.createMediaStreamDestination();srcNode.connect(dest);srcNode.connect(actx.destination)}}catch(e){srcNode=null}
+  S.exporting=true;$('make').disabled=true;$('done').style.display='none';$('bar').style.display='block';
+  const stream=cv.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const rec=new MediaRecorder(stream,{mimeType:mt||undefined,videoBitsPerSecond:8e6,audioBitsPerSecond:160e3}),chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  S.bot.currentTime=0;S.playing=true;syncTop(true);await new Promise(r=>setTimeout(r,300));
+  const T=dur(S.bot);status('Making your video. Keep this tab open and in front.');
+  const tick=setInterval(()=>{syncTop();draw();$('bar').firstChild.style.width=Math.min(100,S.bot.currentTime/T*100)+'%'},1000/30);
+  rec.onstop=()=>{clearInterval(tick);S.exporting=false;S.playing=false;pause();$('bar').style.display='none';
+    const type=(rec.mimeType||mt||'video/webm').split(';')[0],b=new Blob(chunks,{type});S.result={blob:b,ext:type.includes('mp4')?'mp4':'webm'};
+    $('doneInfo').textContent=`1080×1920 · ${fmt(T)} · ${S.result.ext.toUpperCase()} · ${(b.size/1048576).toFixed(1)} MB`+(S.result.ext==='webm'?' · Canva takes WebM too':'');
+    $('done').style.display='block';$('make').disabled=false;status('Done. Download it and upload it to Canva.')};
+  rec.start(500);S.bot.onended=()=>setTimeout(()=>rec.state==='recording'&&rec.stop(),200);
+  S.bot.play().catch(e=>{status('Press Make my video again to start.');rec.stop()})};
+$('again').onclick=()=>$('make').click();
+$('dl').onclick=async()=>{if(!S.result)return;const name='canva-split-'+Date.now()+'.'+S.result.ext;
+  try{const d=window.claude&&await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),1500))]);
+    if(d){try{await d.save({filename:name,data:S.result.blob});return}catch(e){if(e&&/declin|cancel|abort/i.test(e.message||e.name))return;
+      await d.save({filename:name,data:new Uint8Array(await S.result.blob.arrayBuffer())});return}}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(S.result.blob);a.download=name;document.body.append(a);a.click();a.remove()};
+
+parseLines();document.fonts?.ready.then(draw);
+}
+</script>
+</body>
+</html>
